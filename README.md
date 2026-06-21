@@ -1,5 +1,7 @@
 # Promofy 🛍️
 
+🌐 **Live:** https://mcieyelashes-boop.github.io/promofy/
+
 Tool untuk penjual online (UMKM/olshop) bikin materi promo cepat dari foto produk polos:
 **foto → konten feed/story rapi + caption otomatis + katalog yang bisa di-share ke WA/IG.**
 
