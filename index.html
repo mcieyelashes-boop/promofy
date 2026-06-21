@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promofy — bikin materi promo jualan cepat</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --card: #181b22;
+    --card2: #1f232c;
+    --line: #2a2f3a;
+    --text: #e7e9ee;
+    --muted: #9aa3b2;
+    --accent: #4f8cff;
+    --green: #2ecc71;
+    --red: #ff5c5c;
+    --yellow: #ffcc4d;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 80px; }
+  header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  header.top .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#4f8cff,#9b6cff); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .tab { background: none; border: none; color: var(--muted); padding: 10px 14px; font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; font-weight: 600; }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 0 0 12px; }
+
+  label.f { display: block; font-size: 13px; margin: 0 0 6px; color: var(--text); }
+  label.f .hint { display:block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  input[type=text], input[type=number], input[type=tel], textarea, select {
+    width: 100%;
+    background: var(--card2);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  textarea { resize: vertical; min-height: 70px; line-height: 1.4; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .drop {
+    border: 2px dashed var(--line);
+    border-radius: 12px;
+    padding: 22px 14px;
+    text-align: center;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+    margin-bottom: 12px;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: rgba(79,140,255,.06); color: var(--text); }
+  .drop .big { font-size: 26px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--card2); color: var(--text);
+    padding: 8px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; font-weight: 600;
+  }
+  .chip.active { border-color: var(--accent); background: rgba(79,140,255,.15); color: #fff; }
+  .chip .sw { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-bottom: 12px; }
+  .seg button { background: var(--card2); color: var(--muted); border: none; padding: 8px 16px; font-size: 13px; cursor: pointer; font-weight: 600; }
+  .seg button.active { background: var(--accent); color: #fff; }
+
+  .preview-wrap { position: sticky; top: 16px; }
+  .canvas-box { background: var(--card2); border:1px solid var(--line); border-radius: 12px; padding: 14px; display:flex; justify-content:center; }
+  canvas#cv { width: 100%; max-width: 340px; height: auto; border-radius: 8px; display: block; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button.act {
+    flex: 1; min-width: 130px;
+    border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+    background: var(--accent); color: #fff;
+  }
+  button.act.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--line); }
+  button.act.green { background: var(--green); color: #07210f; }
+  button.act:active { transform: translateY(1px); }
+
+  .caption-out {
+    white-space: pre-wrap; background: var(--card2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px; font-size: 13.5px; min-height: 120px; margin-bottom: 10px;
+  }
+
+  /* catalog */
+  .cat-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .cat-item { display: flex; align-items: center; gap: 12px; background: var(--card2); border:1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .cat-item img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; background:#fff; flex-shrink:0; }
+  .cat-item .info { flex: 1; min-width: 0; }
+  .cat-item .nm { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-item .pr { font-size: 13px; color: var(--accent); }
+  .cat-item .x { background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px; }
+  .empty { color: var(--muted); font-size: 14px; text-align:center; padding: 24px 0; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
+    background: #fff; color: #111; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 8px 30px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: .25s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .help-card li { margin-bottom: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🛍️</div>
+    <div>
+      <h1>Promofy</h1>
+    </div>
+  </header>
+  <p class="sub">Foto produk polos → konten promo rapi buat IG/WA. Gratis, jalan di HP, data tersimpan di browser kamu.</p>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="studio">🎨 Buat Konten</button>
+    <button class="tab" data-tab="katalog">📚 Katalog</button>
+    <button class="tab" data-tab="bantuan">❓ Cara Pakai</button>
+  </div>
+
+  <!-- ============ STUDIO ============ -->
+  <div class="pane active" id="pane-studio">
+  <div class="grid2">
+    <!-- LEFT: controls -->
+    <div>
+      <div class="card">
+        <h2>1. Foto Produk</h2>
+        <div class="drop" id="drop">
+          <div class="big">📷</div>
+          <div id="dropText">Tap untuk pilih foto, atau seret ke sini</div>
+        </div>
+        <input type="file" id="file" accept="image/*" style="display:none">
+      </div>
+
+      <div class="card">
+        <h2>2. Info Produk</h2>
+        <label class="f">Nama produk</label>
+        <input type="text" id="nama" placeholder="cth: Kaos Polos Premium Cotton">
+        <div class="two">
+          <div>
+            <label class="f">Harga jual</label>
+            <input type="number" id="harga" placeholder="89000" min="0">
+          </div>
+          <div>
+            <label class="f">Harga coret <span class="hint">opsional</span></label>
+            <input type="number" id="coret" placeholder="120000" min="0">
+          </div>
+        </div>
+        <label class="f">Keunggulan <span class="hint">satu per baris — dipakai untuk caption</span></label>
+        <textarea id="fitur" placeholder="Bahan adem &amp; tebal&#10;Ready 5 warna&#10;Free ongkir min. 2 pcs"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>3. Pilih Template</h2>
+        <div class="chips" id="themes"></div>
+        <label class="f">Format</label>
+        <div class="seg" id="format">
+          <button data-fmt="feed" class="active">Feed 1:1</button>
+          <button data-fmt="story">Story 9:16</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Identitas Toko <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(sekali set)</span></h2>
+        <label class="f">Nama toko</label>
+        <input type="text" id="toko" placeholder="cth: Rinjani Store">
+        <label class="f">Nomor WhatsApp <span class="hint">format 62…, untuk tombol order</span></label>
+        <input type="tel" id="wa" placeholder="6281234567890">
+      </div>
+    </div>
+
+    <!-- RIGHT: preview -->
+    <div>
+      <div class="preview-wrap">
+        <div class="card">
+          <h2>Preview</h2>
+          <div class="canvas-box"><canvas id="cv" width="1080" height="1080"></canvas></div>
+          <div class="btns">
+            <button class="act" id="btnDownload">⬇️ Download PNG</button>
+            <button class="act ghost" id="btnShare">📲 Bagikan</button>
+            <button class="act green" id="btnAddCat">➕ Ke Katalog</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Caption Otomatis</h2>
+          <div class="seg" id="capStyle">
+            <button data-style="hardsell" class="active">Hard-sell</button>
+            <button data-style="santai">Santai</button>
+            <button data-style="lucu">Lucu</button>
+            <button data-style="pro">Pro</button>
+          </div>
+          <div class="caption-out" id="caption">—</div>
+          <div class="btns">
+            <button class="act ghost" id="btnRegen">🔄 Variasi lain</button>
+            <button class="act" id="btnCopyCap">📋 Salin caption</button>
+            <button class="act ghost" id="btnWA">💬 Kirim ke WA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- ============ KATALOG ============ -->
+  <div class="pane" id="pane-katalog">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <h2>Produk Tersimpan (<span id="catCount">0</span>)</h2>
+          <div class="cat-list" id="catList"></div>
+          <p class="empty" id="catEmpty">Belum ada produk. Buat konten dulu lalu tap "➕ Ke Katalog".</p>
+        </div>
+      </div>
+      <div>
+        <div class="preview-wrap">
+          <div class="card">
+            <h2>Gambar Katalog</h2>
+            <div class="canvas-box"><canvas id="cvCat" width="1080" height="1350"></canvas></div>
+            <div class="btns">
+              <button class="act" id="btnCatRender">🖼️ Buat / Refresh</button>
+              <button class="act ghost" id="btnCatDownload">⬇️ Download</button>
+              <button class="act green" id="btnCatList">📋 Salin daftar harga</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BANTUAN ============ -->
+  <div class="pane" id="pane-bantuan">
+    <div class="card help-card" style="max-width:680px">
+      <h2>Cara pakai (1 menit)</h2>
+      <ol>
+        <li><b>Upload foto produk.</b> Foto polos pun jadi rapi — otomatis ditaruh di kartu bersih.</li>
+        <li><b>Isi nama + harga.</b> Tambah harga coret kalau lagi diskon (otomatis muncul label hemat %).</li>
+        <li><b>Pilih template &amp; format.</b> Feed buat postingan, Story buat status.</li>
+        <li><b>Download / Bagikan.</b> Tombol "Bagikan" langsung buka share HP (kirim ke WA/IG). Caption tinggal salin.</li>
+        <li><b>Bangun katalog.</b> Tiap produk simpan ke Katalog, lalu buat satu gambar katalog buat di-share ke pelanggan.</li>
+      </ol>
+      <h2 style="margin-top:18px">Tips</h2>
+      <ul>
+        <li>Set <b>nama toko</b> &amp; <b>nomor WA</b> sekali — otomatis nempel di semua konten.</li>
+        <li>Foto dari background terang/putih hasilnya paling bagus.</li>
+        <li>Semua data cuma di HP/browser kamu. Aman, gak ada server.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="foot">Promofy • semua proses di perangkatmu, tanpa upload ke server.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================ STATE ============================ */
+const $ = id => document.getElementById(id);
+const rp = n => 'Rp' + Math.round(+n||0).toLocaleString('id-ID');
+
+const THEMES = {
+  bersih: { label:'Bersih', accent:'#4f8cff', bg:'#ffffff', bg2:'#eef2f9', ink:'#14181f', sub:'#6b7280', onAccent:'#ffffff', grad:false },
+  malam:  { label:'Malam',  accent:'#ffcc4d', bg:'#11131a', bg2:'#222a3a', ink:'#ffffff', sub:'#aab2c0', onAccent:'#231a00', grad:true },
+  promo:  { label:'Promo',  accent:'#ffd84d', bg:'#e23744', bg2:'#ff6a4d', ink:'#ffffff', sub:'#ffe0db', onAccent:'#3a1500', grad:true, ribbon:true },
+  pastel: { label:'Pastel', accent:'#ff7eb6', bg:'#ffe3ef', bg2:'#e3ecff', ink:'#41304a', sub:'#8a7a92', onAccent:'#ffffff', grad:true },
+};
+
+const state = {
+  theme: 'bersih',
+  format: 'feed',
+  capStyle: 'hardsell',
+  capSeed: 0,
+  foto: '',          // dataURL
+  catalog: [],
+};
+
+/* ============================ PERSIST ============================ */
+function save() {
+  const data = {
+    theme: state.theme, format: state.format, capStyle: state.capStyle,
+    foto: state.foto, catalog: state.catalog,
+    nama: $('nama').value, harga: $('harga').value, coret: $('coret').value,
+    fitur: $('fitur').value, toko: $('toko').value, wa: $('wa').value,
+  };
+  try { localStorage.setItem('skj_v1', JSON.stringify(data)); } catch(e){}
+}
+function load() {
+  let d; try { d = JSON.parse(localStorage.getItem('skj_v1')); } catch(e){}
+  if (!d) return;
+  state.theme = d.theme || 'bersih';
+  state.format = d.format || 'feed';
+  state.capStyle = d.capStyle || 'hardsell';
+  state.foto = d.foto || '';
+  state.catalog = Array.isArray(d.catalog) ? d.catalog : [];
+  ['nama','harga','coret','fitur','toko','wa'].forEach(k => { if (d[k]!=null) $(k).value = d[k]; });
+}
+
+/* ============================ IMAGE CACHE ============================ */
+const imgCache = new Map();
+function getImg(src) {
+  if (!src) return Promise.resolve(null);
+  if (imgCache.has(src)) return Promise.resolve(imgCache.get(src));
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => { imgCache.set(src, im); res(im); };
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+
+/* ============================ CANVAS HELPERS ============================ */
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+function drawContain(ctx, img, x, y, w, h) {
+  const ir = img.width / img.height, br = w / h;
+  let dw, dh;
+  if (ir > br) { dw = w; dh = w / ir; } else { dh = h; dw = h * ir; }
+  ctx.drawImage(img, x + (w-dw)/2, y + (h-dh)/2, dw, dh);
+}
+function wrapLines(ctx, text, maxW, maxLines) {
+  const words = (text||'').split(/\s+/).filter(Boolean);
+  const lines = []; let line = '';
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+    else line = test;
+    if (lines.length === maxLines) break;
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  if (lines.length === maxLines) {
+    let last = lines[maxLines-1];
+    while (ctx.measureText(last + '…').width > maxW && last.length) last = last.slice(0,-1);
+    if (words.join(' ') !== lines.join(' ')) lines[maxLines-1] = last + '…';
+  }
+  return lines.length ? lines : [''];
+}
+
+/* ============================ RENDER POSTER ============================ */
+async function render(canvas, data) {
+  const fmt = data.format;
+  const W = 1080, H = fmt === 'story' ? 1920 : 1080;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const t = THEMES[data.theme] || THEMES.bersih;
+  const M = 70;
+
+  // background
+  if (t.grad) {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, t.bg); g.addColorStop(1, t.bg2);
+    ctx.fillStyle = g;
+  } else { ctx.fillStyle = t.bg; }
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.textBaseline = 'alphabetic';
+
+  // ---- header: store ----
+  let y = M + 30;
+  ctx.fillStyle = t.accent;
+  roundRect(ctx, M, M, 18, 56, 5); ctx.fill();
+  ctx.fillStyle = t.ink;
+  ctx.font = '700 40px -apple-system, "Segoe UI", Roboto, sans-serif';
+  ctx.textAlign = 'left';
+  const toko = (data.toko || 'Toko Kamu').trim();
+  ctx.fillText(toko, M + 34, M + 42);
+  const headBottom = M + 70;
+
+  // ---- promo ribbon ----
+  if (t.ribbon && data.coret && +data.coret > +data.harga) {
+    const disc = Math.round((1 - data.harga / data.coret) * 100);
+    ctx.save();
+    ctx.translate(W - 150, 70); ctx.rotate(Math.PI/4);
+    ctx.fillStyle = t.accent;
+    ctx.fillRect(-120, -34, 320, 60);
+    ctx.fillStyle = t.onAccent;
+    ctx.font = '800 34px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('-' + disc + '%', 40, 8);
+    ctx.restore();
+  }
+
+  // ---- photo card (square) ----
+  const footerH = fmt === 'story' ? 300 : 180;
+  const infoH   = fmt === 'story' ? 300 : 220;
+  const gap = 34;
+  const cardTop = headBottom + gap;
+  const cardMaxH = H - footerH - infoH - cardTop - gap;
+  const side = Math.min(W - 2*M, cardMaxH);
+  const cardX = (W - side) / 2;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, cardX, cardTop, side, side, 28); ctx.fill();
+  ctx.restore();
+
+  const pad = side * 0.06;
+  roundRect(ctx, cardX, cardTop, side, side, 28); ctx.save(); ctx.clip();
+  const img = await getImg(data.foto);
+  if (img) {
+    drawContain(ctx, img, cardX + pad, cardTop + pad, side - 2*pad, side - 2*pad);
+  } else {
+    ctx.fillStyle = '#f1f3f7'; ctx.fillRect(cardX, cardTop, side, side);
+    ctx.fillStyle = '#b8bfcb'; ctx.textAlign = 'center';
+    ctx.font = '90px sans-serif'; ctx.fillText('📷', W/2, cardTop + side/2);
+    ctx.font = '600 30px sans-serif'; ctx.fillText('Foto produk', W/2, cardTop + side/2 + 70);
+  }
+  ctx.restore();
+
+  // ---- footer CTA (compute position first so info can center above it) ----
+  const btnH = fmt === 'story' ? 120 : 96;
+  const btnW = W - 2*M;
+  const waH = data.wa ? (fmt === 'story' ? 54 : 44) : 0;
+  const btnY = H - M - waH - btnH;
+
+  // ---- info: name + price, vertically centered between card and button ----
+  ctx.textAlign = 'center';
+  const nm = (data.nama || 'Nama Produk').trim();
+  const nameSize = fmt === 'story' ? 60 : 44;
+  const nameLH = nameSize + 8;
+  const discSize = fmt === 'story' ? 38 : 28;
+  const priceSize = fmt === 'story' ? 92 : 66;
+  const hasDisc = data.coret && +data.coret > +data.harga;
+
+  ctx.font = `800 ${nameSize}px -apple-system, "Segoe UI", Roboto, sans-serif`;
+  const nameLines = wrapLines(ctx, nm, W - 2*M, 2);
+
+  const discH  = hasDisc ? discSize + 18 : 0;
+  const blockH = nameLines.length * nameLH + discH + priceSize;
+  const zoneTop = cardTop + side;
+  const zoneBot = btnY - (fmt === 'story' ? 36 : 20);
+  let cy = zoneTop + Math.max(8, (zoneBot - zoneTop - blockH) / 2);
+
+  ctx.fillStyle = t.ink;
+  nameLines.forEach((l, i) => ctx.fillText(l, W/2, cy + nameSize + i * nameLH));
+  cy += nameLines.length * nameLH;
+
+  if (hasDisc) {
+    cy += discSize;
+    ctx.fillStyle = t.sub;
+    ctx.font = `500 ${discSize}px sans-serif`;
+    const cw = ctx.measureText(rp(data.coret)).width;
+    ctx.fillText(rp(data.coret), W/2, cy);
+    ctx.strokeStyle = t.sub; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(W/2 - cw/2 - 6, cy - discSize*0.32); ctx.lineTo(W/2 + cw/2 + 6, cy - discSize*0.32); ctx.stroke();
+    cy += 18;
+  }
+  ctx.fillStyle = t.accent;
+  ctx.font = `800 ${priceSize}px -apple-system, "Segoe UI", Roboto, sans-serif`;
+  ctx.fillText(data.harga ? rp(data.harga) : 'Rp—', W/2, cy + priceSize);
+
+  // ---- draw footer button ----
+  ctx.fillStyle = t.accent;
+  roundRect(ctx, M, btnY, btnW, btnH, btnH/2); ctx.fill();
+  ctx.fillStyle = t.onAccent;
+  ctx.textAlign = 'center';
+  ctx.font = `800 ${fmt==='story'?48:40}px -apple-system, sans-serif`;
+  ctx.fillText('🛒  Pesan Sekarang', W/2, btnY + btnH/2 + (fmt==='story'?16:14));
+  if (data.wa) {
+    ctx.fillStyle = t.ink;
+    ctx.font = `600 ${fmt==='story'?34:28}px sans-serif`;
+    ctx.fillText('WhatsApp ' + data.wa, W/2, btnY + btnH + (fmt==='story'?42:34));
+  }
+}
+
+/* ============================ CAPTION ============================ */
+const HOOKS = {
+  hardsell: ['🔥 PROMO TERBATAS! Buruan sebelum kehabisan!', '⚡ Stok menipis — jangan sampai nyesel!', '🚨 Lagi rame banget nih, yuk amankan punyamu!', '💥 Harga segini cuma sekarang!'],
+  santai:   ['Halo kak 👋 ada yang baru nih', 'Cocok banget buat kamu yang lagi cari ✨', 'Yuk kenalan sama produk satu ini 😊', 'Buat kamu yang pengen tampil beda 💫'],
+  lucu:     ['Dompet aman, hati senang 😎', 'Awas khilaf, barangnya bikin nagih 🤭', 'Mantengin terus, ntar nyesel loh 👀', 'Checkout dulu, mikir belakangan 🛒😆'],
+  pro:      ['Hadir dengan kualitas terbaik untuk Anda.', 'Pilihan tepat untuk kebutuhan harian Anda.', 'Dirancang untuk kenyamanan dan ketahanan.', 'Solusi praktis dengan harga bersahabat.'],
+};
+const CLOSERS = {
+  hardsell: ['Order sekarang juga sebelum kehabisan! 🛒', 'Langsung chat ya, slot terbatas! ⏳', 'DM/WA sekarang, gercep! 💨'],
+  santai:   ['Yuk order, tinggal chat aja 😊', 'Minat? Langsung WA kami ya 💬', 'Order gampang, tinggal klik 🛍️'],
+  lucu:     ['Gas checkout sebelum berubah pikiran 😜', 'Klik dulu, baru cerita ke pacar 😆', 'Jangan cuma di-wishlist, di-order dong 🙈'],
+  pro:      ['Silakan hubungi kami untuk pemesanan.', 'Pemesanan dapat dilakukan via WhatsApp.', 'Hubungi kami untuk informasi lebih lanjut.'],
+};
+function slug(s){ return (s||'').toLowerCase().replace(/[^a-z0-9]+/g,''); }
+function pick(arr, seed){ return arr[Math.abs(seed) % arr.length]; }
+
+function buildCaption() {
+  const nm = ($('nama').value||'Produk').trim();
+  const harga = $('harga').value, coret = $('coret').value;
+  const toko = ($('toko').value||'').trim();
+  const wa = ($('wa').value||'').trim();
+  const feats = ($('fitur').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  const st = state.capStyle, seed = state.capSeed;
+
+  const L = [];
+  L.push(pick(HOOKS[st], seed));
+  L.push('');
+  L.push(st==='pro' ? nm : '✨ ' + nm + ' ✨');
+  if (harga) {
+    if (coret && +coret > +harga) {
+      const d = Math.round((1 - harga/coret)*100);
+      L.push('💰 ' + rp(harga) + '  (was ~' + rp(coret) + '~, hemat ' + d + '%!)');
+    } else {
+      L.push('💰 Cuma ' + rp(harga));
+    }
+  }
+  if (feats.length) { L.push(''); feats.forEach(f => L.push('✅ ' + f)); }
+  L.push('');
+  L.push(pick(CLOSERS[st], seed));
+  if (wa) L.push('📲 WA: ' + wa);
+  L.push('');
+  const tags = ['#' + slug(nm), toko ? '#' + slug(toko) : '', '#olshop', '#jualan', '#promo', '#'+slug(nm)+'murah'].filter(Boolean);
+  L.push([...new Set(tags)].join(' '));
+  return L.join('\n');
+}
+function refreshCaption() { $('caption').textContent = buildCaption(); }
+
+/* ============================ CATALOG RENDER ============================ */
+async function renderCatalog(canvas) {
+  const items = state.catalog;
+  const W = 1080, M = 60, cols = 2, gutter = 30;
+  const cardW = (W - 2*M - gutter) / cols;
+  const cardH = cardW + 130;
+  const rows = Math.max(1, Math.ceil(items.length / cols));
+  const headH = 230, footH = 130;
+  const H = headH + rows * (cardH + gutter) + footH;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const t = THEMES[state.theme] || THEMES.bersih;
+
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0, t.grad ? t.bg : '#0f1115'); g.addColorStop(1, t.grad ? t.bg2 : '#1b2130');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  // header
+  ctx.fillStyle = t.grad ? t.ink : '#fff';
+  ctx.textAlign = 'center';
+  ctx.font = '800 64px -apple-system, sans-serif';
+  ctx.fillText(($('toko').value||'Katalog Produk').trim(), W/2, 110);
+  ctx.fillStyle = t.accent;
+  ctx.font = '700 34px sans-serif';
+  ctx.fillText('— KATALOG PRODUK —', W/2, 165);
+
+  if (!items.length) {
+    ctx.fillStyle = '#9aa3b2'; ctx.font='500 30px sans-serif';
+    ctx.fillText('Belum ada produk di katalog', W/2, headH + 80);
+    return;
+  }
+
+  for (let i=0;i<items.length;i++){
+    const it = items[i];
+    const cx = M + (i % cols) * (cardW + gutter);
+    const cy = headH + Math.floor(i/cols) * (cardH + gutter);
+    // card
+    ctx.save();
+    ctx.shadowColor='rgba(0,0,0,.3)'; ctx.shadowBlur=24; ctx.shadowOffsetY=10;
+    ctx.fillStyle='#fff'; roundRect(ctx,cx,cy,cardW,cardH,20); ctx.fill();
+    ctx.restore();
+    // photo
+    const ph = cardW - 24;
+    roundRect(ctx, cx+12, cy+12, cardW-24, ph, 14); ctx.save(); ctx.clip();
+    ctx.fillStyle='#f1f3f7'; ctx.fillRect(cx+12,cy+12,cardW-24,ph);
+    const im = await getImg(it.foto);
+    if (im) drawContain(ctx, im, cx+12, cy+12, cardW-24, ph);
+    ctx.restore();
+    // name
+    ctx.fillStyle='#14181f'; ctx.textAlign='left';
+    ctx.font='700 30px -apple-system, sans-serif';
+    const nmLines = wrapLines(ctx, it.nama||'Produk', cardW-28, 1);
+    ctx.fillText(nmLines[0], cx+14, cy+ph+58);
+    // price
+    ctx.fillStyle=t.accent==='#ffd84d'||t.accent==='#ffcc4d' ? '#e23744' : t.accent;
+    ctx.font='800 36px -apple-system, sans-serif';
+    ctx.fillText(it.harga?rp(it.harga):'Rp—', cx+14, cy+ph+104);
+    if (it.coret && +it.coret>+it.harga){
+      ctx.fillStyle='#9aa3b2'; ctx.font='500 24px sans-serif';
+      const px = cx+14+ctx.measureText('').width;
+      const priceW = ctx.measureText(rp(it.harga)).width;
+      // place struck price to the right
+      ctx.save();
+      ctx.font='800 36px -apple-system, sans-serif';
+      const pw = ctx.measureText(it.harga?rp(it.harga):'Rp—').width;
+      ctx.restore();
+      ctx.fillText(rp(it.coret), cx+14+pw+16, cy+ph+104);
+    }
+  }
+  // footer
+  ctx.fillStyle=t.grad?t.sub:'#9aa3b2'; ctx.textAlign='center'; ctx.font='600 30px sans-serif';
+  const wa=($('wa').value||'').trim();
+  ctx.fillText(wa?('Order via WhatsApp: '+wa):'Hubungi kami untuk pemesanan', W/2, H-50);
+}
+
+/* ============================ UI WIRING ============================ */
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1800); }
+
+function currentData(){
+  return {
+    theme: state.theme, format: state.format, foto: state.foto,
+    nama: $('nama').value, harga: $('harga').value, coret: $('coret').value,
+    toko: $('toko').value, wa: $('wa').value,
+  };
+}
+let renderToken = 0;
+async function update(){
+  refreshCaption();
+  const my = ++renderToken;
+  const data = currentData();
+  await render($('cv'), data);
+  if (my !== renderToken) return; // a newer render started
+  save();
+}
+
+// theme chips
+function buildThemes(){
+  const box = $('themes'); box.innerHTML='';
+  Object.entries(THEMES).forEach(([k,v])=>{
+    const b=document.createElement('button');
+    b.className='chip'+(state.theme===k?' active':'');
+    b.innerHTML='<span class="sw" style="background:'+v.accent+'"></span>'+v.label;
+    b.onclick=()=>{ state.theme=k; [...box.children].forEach(c=>c.classList.remove('active')); b.classList.add('active'); update(); };
+    box.appendChild(b);
+  });
+}
+
+// file upload
+function handleFile(f){
+  if(!f || !f.type.startsWith('image/')){ toast('File bukan gambar'); return; }
+  const r=new FileReader();
+  r.onload=e=>{ state.foto=e.target.result; $('dropText').textContent='✅ Foto siap — tap untuk ganti'; update(); };
+  r.readAsDataURL(f);
+}
+
+// catalog UI
+function renderCatList(){
+  const list=$('catList'); list.innerHTML='';
+  $('catCount').textContent=state.catalog.length;
+  $('catEmpty').style.display=state.catalog.length?'none':'block';
+  state.catalog.forEach((it,idx)=>{
+    const d=document.createElement('div'); d.className='cat-item';
+    d.innerHTML=`<img src="${it.foto||''}" alt=""><div class="info"><div class="nm">${(it.nama||'Produk')}</div><div class="pr">${it.harga?rp(it.harga):'Rp—'}</div></div><button class="x" title="Hapus">×</button>`;
+    d.querySelector('.x').onclick=()=>{ state.catalog.splice(idx,1); renderCatList(); save(); };
+    list.appendChild(d);
+  });
+}
+
+/* ============================ EVENTS ============================ */
+window.addEventListener('DOMContentLoaded', ()=>{
+  load();
+  buildThemes();
+  renderCatList();
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(tb=>tb.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+    tb.classList.add('active');
+    $('pane-'+tb.dataset.tab).classList.add('active');
+  });
+
+  // inputs
+  ['nama','harga','coret','fitur','toko','wa'].forEach(id=>$(id).addEventListener('input', update));
+
+  // format
+  $('format').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    state.format=b.dataset.fmt;
+    $('format').querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    update();
+  });
+  // restore active format button
+  $('format').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.fmt===state.format));
+
+  // caption style
+  $('capStyle').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    state.capStyle=b.dataset.style;
+    $('capStyle').querySelectorAll('button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+    refreshCaption(); save();
+  });
+  $('capStyle').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.style===state.capStyle));
+
+  // file
+  $('drop').onclick=()=>$('file').click();
+  $('file').onchange=e=>handleFile(e.target.files[0]);
+  const dz=$('drop');
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+  dz.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+  if(state.foto) $('dropText').textContent='✅ Foto siap — tap untuk ganti';
+
+  // export buttons
+  $('btnDownload').onclick=()=>{
+    $('cv').toBlob(b=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);
+      a.download=(slug($('toko').value)||'konten')+'-'+(slug($('nama').value)||'produk')+'-'+state.format+'.png';
+      a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      toast('Gambar diunduh ✅');
+    },'image/png');
+  };
+  $('btnShare').onclick=()=>{
+    $('cv').toBlob(async b=>{
+      const file=new File([b],'konten.png',{type:'image/png'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file], text:buildCaption()}); }catch(e){}
+      } else { toast('Browser ini belum support share — pakai Download'); }
+    },'image/png');
+  };
+  $('btnAddCat').onclick=()=>{
+    if(!state.foto && !$('nama').value){ toast('Isi produk dulu'); return; }
+    state.catalog.push({ foto:state.foto, nama:$('nama').value, harga:$('harga').value, coret:$('coret').value });
+    renderCatList(); save(); toast('Ditambahkan ke katalog ✅');
+  };
+
+  // caption buttons
+  $('btnRegen').onclick=()=>{ state.capSeed++; refreshCaption(); };
+  $('btnCopyCap').onclick=async()=>{ try{ await navigator.clipboard.writeText(buildCaption()); toast('Caption disalin 📋'); }catch(e){ toast('Gagal menyalin'); } };
+  $('btnWA').onclick=()=>{ window.open('https://wa.me/?text='+encodeURIComponent(buildCaption()),'_blank'); };
+
+  // catalog buttons
+  $('btnCatRender').onclick=()=>{ renderCatalog($('cvCat')); toast('Katalog dibuat 🖼️'); };
+  $('btnCatDownload').onclick=()=>{
+    $('cvCat').toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=(slug($('toko').value)||'toko')+'-katalog.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Katalog diunduh ✅'); },'image/png');
+  };
+  $('btnCatList').onclick=async()=>{
+    const lines=[($('toko').value||'Daftar Harga').trim(),''];
+    state.catalog.forEach(it=>lines.push('• '+(it.nama||'Produk')+' — '+(it.harga?rp(it.harga):'-')));
+    const wa=($('wa').value||'').trim(); if(wa){ lines.push(''); lines.push('Order: '+wa); }
+    try{ await navigator.clipboard.writeText(lines.join('\n')); toast('Daftar harga disalin 📋'); }catch(e){ toast('Gagal menyalin'); }
+  };
+
+  update();
+});
+</script>
+</body>
+</html>
